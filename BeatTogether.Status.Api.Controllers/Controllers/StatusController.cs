@@ -2,6 +2,7 @@
 using BeatTogether.Status.Api.Controllers.Configuration;
 using BeatTogether.Status.Api.Controllers.Enums;
 using BeatTogether.Status.Api.Controllers.Models;
+using BeatTogether.Status.Api.Controllers.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
@@ -12,10 +13,14 @@ namespace BeatTogether.Status.Api.Controllers.Controllers
     public class StatusController : ControllerBase
     {
         private readonly StatusConfiguration _configuration;
+        private readonly IServerAvailability _serverAvailability;
 
-        public StatusController(IOptionsSnapshot<StatusConfiguration> configuration)
+        public StatusController(
+            IOptionsSnapshot<StatusConfiguration> configuration,
+            IServerAvailability serverAvailability)
         {
             _configuration = configuration.Value;
+            _serverAvailability = serverAvailability;
         }
 
         [HttpGet]
@@ -25,14 +30,14 @@ namespace BeatTogether.Status.Api.Controllers.Controllers
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             if (timestamp < _configuration.MaintenanceEndTime)
                 status = AvailabilityStatus.MaintenanceUpcoming;
-            //else if (timestamp < _configuration.MaintenanceEndTime)
-            //    status = AvailabilityStatus.Offline;
+            else if (!_serverAvailability.IsOnline)
+                status = AvailabilityStatus.Offline;
             return new MasterServerStatusData(
                 _configuration.MinimumAppVersion,
                 status,
                 _configuration.MaintenanceStartTime,
                 _configuration.MaintenanceEndTime,
-                new UserMessage(_configuration.LocalizedMessages),
+				status == AvailabilityStatus.MaintenanceUpcoming ? new UserMessage(_configuration.LocalizedMessages) : null,
                 _configuration.RequiredMods,
                 _configuration.UseSsl,
                 _configuration.ServerDisplayName,

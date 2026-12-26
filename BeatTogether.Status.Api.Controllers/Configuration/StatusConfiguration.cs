@@ -21,5 +21,9 @@ namespace BeatTogether.Status.Api.Controllers.Configuration
         public bool ServerSupportsPpModifiers { get; set; } = false;
         public bool ServerSupportsPpDifficulties { get; set; } = false;
         public bool ServerSupportsPpMaps { get; set; } = false;
+        public string NodeStatusCheckUrl { get; set; } = "http://localhost:8989/get_nodes";
+        public int NodeStatusCheckRetries { get; set; } = 3;
+        public int NodeStatusCheckTimeoutSeconds { get; set; } = 5;
+        public int NodeStatusCheckIntervalSeconds { get; set; } = 30;
     }
 }

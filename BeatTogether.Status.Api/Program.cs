@@ -1,5 +1,6 @@
 using BeatTogether.Extensions;
 using BeatTogether.Status.Api.Controllers.Configuration;
+using BeatTogether.Status.Api.Controllers.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +25,10 @@ namespace BeatTogether.Status.Api
                                 .AddOptions()
                                 .Configure<StatusConfiguration>(hostBuilderContext.Configuration.GetSection("Status"))
                                 .Configure<QuickplayConfiguration>(hostBuilderContext.Configuration.GetSection("Quickplay"))
+                                .AddHttpClient()
+                                .AddSingleton<NodeStatusMonitor>()
+                                .AddSingleton<IServerAvailability>(serviceProvider => serviceProvider.GetRequiredService<NodeStatusMonitor>())
+                                .AddSingleton<IHostedService>(serviceProvider => serviceProvider.GetRequiredService<NodeStatusMonitor>())
                                 .AddControllers()
                                 .AddNewtonsoftJson(options =>
                                 {
