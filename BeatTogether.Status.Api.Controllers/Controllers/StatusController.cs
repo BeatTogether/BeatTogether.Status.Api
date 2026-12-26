@@ -23,10 +23,10 @@ namespace BeatTogether.Status.Api.Controllers.Controllers
         {
             var status = AvailabilityStatus.Online;
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (timestamp < _configuration.MaintenanceStartTime)
+            if (timestamp < _configuration.MaintenanceEndTime)
                 status = AvailabilityStatus.MaintenanceUpcoming;
-            else if (timestamp < _configuration.MaintenanceEndTime)
-                status = AvailabilityStatus.Offline;
+            //else if (timestamp < _configuration.MaintenanceEndTime)
+            //    status = AvailabilityStatus.Offline;
             return new MasterServerStatusData(
                 _configuration.MinimumAppVersion,
                 status,
